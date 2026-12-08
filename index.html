@@ -1,0 +1,1097 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Fund Monitoring System</title>
+
+<style>
+:root{
+ --primary:#174a82;
+ --secondary:#246bb1;
+ --bg:#f2f5fa;
+ --white:#fff;
+ --text:#243247;
+ --muted:#718096;
+ --green:#159568;
+ --red:#d94b4b;
+ --border:#e3e9f1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+.hidden{display:none!important}
+
+header{
+ background:linear-gradient(120deg,#12365f,#2677bd);
+ color:white;padding:20px 5%;
+}
+.header-content{
+ max-width:1250px;margin:auto;display:flex;
+ justify-content:space-between;align-items:center;
+ gap:15px;flex-wrap:wrap;
+}
+header h1{font-size:23px}
+header p{font-size:12px;opacity:.8;margin-top:5px}
+.header-date{font-size:13px}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.container{max-width:1250px;margin:auto;padding:22px 16px}
+
+.nav{
+ display:flex;gap:8px;overflow-x:auto;
+ margin-bottom:20px;padding-bottom:5px;
+}
+.nav button{
+ border:0;background:white;color:var(--text);
+ padding:12px 17px;border-radius:8px;
+ font-weight:bold;cursor:pointer;white-space:nowrap;
+}
+.nav button.active{background:var(--primary);color:white}
+.page{display:none}
+.page.active{display:block}
+
+.cards{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:15px;margin-bottom:20px;
+}
+.card{
+ background:white;padding:19px;border-radius:12px;
+ box-shadow:0 2px 9px #172b4d0a;border:1px solid var(--border);
+}
+.card small{color:var(--muted);font-weight:bold}
+.card h2{font-size:25px;margin-top:12px}
+.card .icon{font-size:22px;margin-bottom:10px}
+.income{color:var(--green)}
+.expense{color:var(--red)}
+.balance{color:var(--primary)}
+
+.panel{
+ background:white;border:1px solid var(--border);
+ border-radius:12px;padding:20px;margin-bottom:18px;
+}
+.panel h3{font-size:17px;margin-bottom:15px}
+.panel-head{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;flex-wrap:wrap;margin-bottom:15px;
+}
+input,select,textarea{
+ width:100%;padding:11px;border:1px solid #dce3ec;
+ border-radius:7px;outline:none;background:white;
+ font-size:14px;color:var(--text);
+}
+input:focus,select:focus,textarea:focus{border-color:var(--secondary)}
+label{
+ display:block;font-size:12px;font-weight:bold;
+ color:#526174;margin-bottom:6px;
+}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.field.full{grid-column:1/-1}
+
+.btn{
+ border:0;padding:11px 16px;border-radius:7px;
+ cursor:pointer;font-weight:bold;font-size:13px;
+ background:var(--primary);color:white;
+}
+.btn:hover{opacity:.88}
+.btn.green{background:var(--green)}
+.btn.red{background:var(--red)}
+.btn.gray{background:#e9eef5;color:#34445a}
+.btn.small{padding:7px 10px;font-size:11px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:7px}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{background:#f5f8fc;color:#536477;font-size:11px;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+.tag{padding:5px 8px;border-radius:20px;font-size:10px;font-weight:bold}
+.tag.in{background:#e1f5ed;color:#087c53}
+.tag.out{background:#ffebeb;color:#bd3434}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+
+.week-box{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.week-box>div{flex:1;min-width:180px}
+.stat-row{
+ display:flex;justify-content:space-between;
+ padding:11px 0;border-bottom:1px solid var(--border);font-size:14px;
+}
+.stat-row:last-child{border:0}
+.notice{
+ padding:12px;background:#edf5ff;border-radius:8px;
+ color:#285b8d;font-size:12px;margin-bottom:15px;line-height:1.5;
+}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:11px}
+
+/* LOGIN PAGE */
+.login-screen{
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:25px 15px;
+ background:linear-gradient(135deg,#102e50,#174a82,#2677bd);
+}
+.login-card{
+ width:100%;max-width:420px;
+ background:white;border-radius:18px;
+ padding:32px 26px;
+ box-shadow:0 15px 45px #071b3370;
+}
+.login-logo{
+ width:75px;height:75px;border-radius:20px;
+ background:#eaf3fc;color:var(--primary);
+ display:flex;align-items:center;justify-content:center;
+ font-size:38px;margin:0 auto 18px;
+}
+.login-card h1{text-align:center;font-size:23px;color:#173b63}
+.login-subtitle{text-align:center;color:var(--muted);font-size:12px;margin:8px 0 25px}
+.login-card label{margin-top:14px}
+.login-card input{padding:13px}
+.login-btn{
+ width:100%;margin-top:22px;padding:14px;
+ background:var(--primary);color:white;border:0;
+ border-radius:8px;font-weight:bold;font-size:14px;
+ cursor:pointer;
+}
+.login-btn:disabled{opacity:.6}
+.login-error{
+ background:#ffeded;color:#b52e2e;
+ padding:11px;border-radius:7px;font-size:12px;
+ margin-top:14px;display:none;line-height:1.5;
+}
+.login-footer{text-align:center;color:#8b98a9;font-size:11px;margin-top:22px}
+.cloud-status{font-size:11px;color:#dcecff}
+#syncStatus{font-size:11px;padding:6px 9px;border-radius:20px;background:#ffffff22}
+
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){
+ header{padding:18px 15px}
+ header h1{font-size:19px}
+ .container{padding:15px 10px}
+ .cards{gap:9px}
+ .card{padding:13px}
+ .card h2{font-size:20px}
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .panel{padding:14px}
+ .week-box{display:block}
+ .week-box>div{margin-bottom:10px}
+ .login-card{padding:27px 20px}
+}
+@media print{
+ body{background:white}
+ header{background:white!important;color:black!important;padding:10px}
+ .nav,.no-print,footer{display:none!important}
+ .container{padding:0}
+ .page{display:none!important}
+ .page.active{display:block!important}
+ .panel,.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+ table{min-width:0;font-size:10px}
+ th,td{padding:7px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- FIRST PAGE / LOGIN -->
+<section id="loginScreen" class="login-screen">
+ <div class="login-card">
+  <div class="login-logo">💰</div>
+  <h1>WEEKLY FUND MONITORING</h1>
+  <p class="login-subtitle">CLASS FINANCIAL MANAGEMENT SYSTEM</p>
+
+  <form id="loginForm">
+   <label>Email Address</label>
+   <input type="email" id="loginEmail" placeholder="Enter your email" required autocomplete="username">
+
+   <label>Password</label>
+   <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password">
+
+   <button type="submit" class="login-btn" id="loginButton">LOGIN TO SYSTEM</button>
+   <div id="loginError" class="login-error"></div>
+  </form>
+
+  <div class="login-footer">
+   Authorized Treasurer Access Only<br>
+   Weekly Fund Monitoring System
+  </div>
+ </div>
+</section>
+
+<!-- MAIN WEBSITE -->
+<div id="mainApp" class="hidden">
+
+<header>
+ <div class="header-content">
+  <div>
+   <h1>WEEKLY FUND MONITORING</h1>
+   <p>CLASS FINANCIAL MANAGEMENT SYSTEM</p>
+  </div>
+  <div class="header-actions">
+   <div>
+    <div class="header-date" id="today"></div>
+    <div id="syncStatus">Connecting...</div>
+   </div>
+   <button class="btn red small" onclick="logout()">LOG OUT</button>
+  </div>
+ </div>
+</header>
+
+<div class="container">
+
+<nav class="nav no-print">
+ <button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+ <button onclick="showPage('transactions',this)">Transactions</button>
+ <button onclick="showPage('students',this)">Students</button>
+ <button onclick="showPage('weekly',this)">Weekly Reports</button>
+ <button onclick="showPage('settings',this)">Settings & Backup</button>
+</nav>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+ <div class="cards">
+  <div class="card">
+   <div class="icon">💰</div><small>TOTAL COLLECTIONS</small>
+   <h2 class="income" id="totalIncome">₱0.00</h2>
+  </div>
+  <div class="card">
+   <div class="icon">🧾</div><small>TOTAL EXPENSES</small>
+   <h2 class="expense" id="totalExpense">₱0.00</h2>
+  </div>
+  <div class="card">
+   <div class="icon">🏦</div><small>REMAINING BALANCE</small>
+   <h2 class="balance" id="totalBalance">₱0.00</h2>
+  </div>
+  <div class="card">
+   <div class="icon">📅</div><small>THIS WEEK'S COLLECTION</small>
+   <h2 id="weekIncome">₱0.00</h2>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="panel-head">
+   <h3>📊 Current Week Overview</h3>
+   <input type="date" id="dashboardDate" style="max-width:180px" onchange="renderDashboard()">
+  </div>
+  <div class="stat-row"><span>Weekly Collections</span><strong class="income" id="dashIncome">₱0.00</strong></div>
+  <div class="stat-row"><span>Weekly Expenses</span><strong class="expense" id="dashExpense">₱0.00</strong></div>
+  <div class="stat-row"><span>Weekly Net Change</span><strong id="dashNet">₱0.00</strong></div>
+ </div>
+
+ <div class="panel">
+  <div class="panel-head">
+   <h3>Recent Transactions</h3>
+   <button class="btn small no-print" onclick="showPage('transactions',document.querySelectorAll('.nav button')[1])">View All</button>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Category</th><th>Amount</th></tr></thead>
+    <tbody id="recentTable"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- TRANSACTIONS -->
+<section id="transactions" class="page">
+ <div class="panel">
+  <h3>➕ Add Financial Transaction</h3>
+  <div class="notice">Record every class fund collection and expense. The remaining balance will be calculated automatically.</div>
+
+  <form id="transactionForm">
+   <div class="form-grid">
+    <div class="field">
+     <label>Transaction Type</label>
+     <select id="type" required>
+      <option value="income">Collection / Income</option>
+      <option value="expense">Expense</option>
+     </select>
+    </div>
+    <div class="field"><label>Date</label><input type="date" id="date" required></div>
+    <div class="field"><label>Description</label><input id="description" placeholder="e.g. Weekly class contribution" required></div>
+    <div class="field">
+     <label>Category</label>
+     <select id="category">
+      <option>Weekly Contribution</option><option>Additional Contribution</option>
+      <option>Donation</option><option>Class Materials</option>
+      <option>Printing / Photocopy</option><option>Class Activities</option>
+      <option>Transportation</option><option>Food / Snacks</option><option>Other</option>
+     </select>
+    </div>
+    <div class="field"><label>Amount (₱)</label><input type="number" id="amount" min="0.01" step="0.01" placeholder="0.00" required></div>
+    <div class="field"><label>Received From / Paid To</label><input id="person" placeholder="Name (optional)"></div>
+    <div class="field full"><label>Remarks</label><textarea id="remarks" rows="2" placeholder="Additional notes..."></textarea></div>
+   </div>
+   <br>
+   <button class="btn green" type="submit">SAVE TRANSACTION</button>
+   <button class="btn gray" type="reset">CLEAR FORM</button>
+  </form>
+ </div>
+
+ <div class="panel">
+  <div class="panel-head">
+   <h3>Transaction History</h3>
+   <input type="text" id="searchTransaction" placeholder="Search transactions..." style="max-width:230px" oninput="renderTransactions()">
+  </div>
+  <div class="actions no-print" style="margin-bottom:14px">
+   <select id="filterType" onchange="renderTransactions()" style="max-width:160px">
+    <option value="all">All Transactions</option>
+    <option value="income">Collections</option>
+    <option value="expense">Expenses</option>
+   </select>
+   <button class="btn gray small" onclick="window.print()">PRINT</button>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Category</th><th>Person</th><th>Amount</th><th class="no-print">Action</th></tr></thead>
+    <tbody id="transactionTable"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- STUDENTS -->
+<section id="students" class="page">
+ <div class="panel">
+  <h3>👥 Student Contribution Monitoring</h3>
+  <div class="notice">Add students to monitor their weekly contributions. Recording a payment here automatically adds it to the main financial transactions.</div>
+  <form id="studentForm">
+   <div class="form-grid">
+    <div class="field"><label>Student Name</label><input id="studentName" placeholder="Full name" required></div>
+    <div class="field"><label>Student Number / ID</label><input id="studentId" placeholder="Optional"></div>
+   </div>
+   <br><button class="btn green" type="submit">ADD STUDENT</button>
+  </form>
+ </div>
+
+ <div class="panel">
+  <h3>Record Student Payment</h3>
+  <form id="paymentForm">
+   <div class="form-grid">
+    <div class="field"><label>Select Student</label><select id="paymentStudent" required><option value="">Select Student</option></select></div>
+    <div class="field"><label>Payment Date</label><input type="date" id="paymentDate" required></div>
+    <div class="field"><label>Amount (₱)</label><input type="number" id="paymentAmount" min="0.01" step="0.01" required></div>
+    <div class="field"><label>Week / Description</label><input id="paymentDescription" placeholder="e.g. Week 1 Contribution" required></div>
+   </div>
+   <br><button class="btn green" type="submit">RECORD PAYMENT</button>
+  </form>
+ </div>
+
+ <div class="panel">
+  <div class="panel-head">
+   <h3>Student List</h3>
+   <input id="searchStudent" placeholder="Search student..." style="max-width:220px" oninput="renderStudents()">
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Student ID</th><th>Name</th><th>Total Contribution</th><th class="no-print">Action</th></tr></thead>
+    <tbody id="studentTable"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- WEEKLY REPORTS -->
+<section id="weekly" class="page">
+ <div class="panel">
+  <h3>📅 Weekly Financial Report</h3>
+  <div class="week-box">
+   <div><label>Select Any Date Within the Week</label><input type="date" id="reportDate" onchange="renderWeekly()"></div>
+   <button class="btn" onclick="renderWeekly()">GENERATE REPORT</button>
+   <button class="btn gray no-print" onclick="window.print()">PRINT REPORT</button>
+  </div>
+ </div>
+
+ <div id="weeklyReport" class="panel">
+  <div style="text-align:center;margin-bottom:20px">
+   <h2>WEEKLY FUND REPORT</h2>
+   <p id="reportRange" style="color:var(--muted);margin-top:8px"></p>
+  </div>
+  <div class="stat-row"><span>Total Collections</span><strong class="income" id="reportIncome">₱0.00</strong></div>
+  <div class="stat-row"><span>Total Expenses</span><strong class="expense" id="reportExpense">₱0.00</strong></div>
+  <div class="stat-row"><span>Net Weekly Change</span><strong id="reportNet">₱0.00</strong></div>
+  <br><h3>Transaction Details</h3>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th></tr></thead>
+    <tbody id="reportTable"></tbody>
+   </table>
+  </div>
+  <br><br>
+  <div class="stat-row"><strong>Opening Balance</strong><strong id="openingBalance">₱0.00</strong></div>
+  <div class="stat-row"><strong>Closing Balance</strong><strong class="balance" id="closingBalance">₱0.00</strong></div>
+  <br><br>
+  <div style="display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;text-align:center">
+   <div style="flex:1;min-width:150px">__________________________<p style="font-size:12px;margin-top:8px">Prepared by</p></div>
+   <div style="flex:1;min-width:150px">__________________________<p style="font-size:12px;margin-top:8px">Checked / Noted by</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="page">
+ <div class="panel">
+  <h3>⚙️ Class Information</h3>
+  <div class="form-grid">
+   <div class="field"><label>Class / Section Name</label><input id="className" placeholder="e.g. HUMSS XIV"></div>
+   <div class="field"><label>School Year</label><input id="schoolYear" placeholder="e.g. 2026-2027"></div>
+   <div class="field"><label>Fund Treasurer</label><input id="treasurer" placeholder="Treasurer name"></div>
+   <div class="field"><label>Class Adviser</label><input id="adviser" placeholder="Adviser name"></div>
+  </div>
+  <br><button class="btn" onclick="saveSettings()">SAVE INFORMATION</button>
+ </div>
+
+ <div class="panel">
+  <h3>💾 Data Backup & Restore</h3>
+  <div class="notice">Your records synchronize with Firebase when online. A local browser copy is also saved. Export a backup regularly for additional protection.</div>
+  <div class="actions">
+   <button class="btn green" onclick="exportBackup()">EXPORT BACKUP (JSON)</button>
+   <button class="btn" onclick="document.getElementById('importFile').click()">IMPORT BACKUP</button>
+   <input type="file" id="importFile" accept=".json,application/json" class="hidden" onchange="importBackup(event)">
+  </div>
+  <br><button class="btn gray" onclick="exportCSV()">EXPORT TRANSACTIONS (CSV)</button>
+ </div>
+
+ <div class="panel">
+  <h3>⚠️ Data Management</h3>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Resetting will permanently delete the saved transactions and student records from the shared database.</p>
+  <button class="btn red" onclick="resetData()">RESET ALL DATA</button>
+ </div>
+</section>
+
+</div>
+
+<footer>WEEKLY FUND MONITORING SYSTEM<br>Firebase Cloud Synchronization</footer>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+ getAuth,
+ signInWithEmailAndPassword,
+ signOut,
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+ getDatabase,
+ ref,
+ set,
+ onValue,
+ off
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+/* FIREBASE CONFIGURATION */
+const firebaseConfig = {
+ apiKey: "AIzaSyCuTGxFXLbcqWcXyHuEIxjbGgHz1Ivh7ak",
+ authDomain: "weekly-fund-monitoring.firebaseapp.com",
+ databaseURL: "https://weekly-fund-monitoring-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId: "weekly-fund-monitoring",
+ storageBucket: "weekly-fund-monitoring.firebasestorage.app",
+ messagingSenderId: "864780566041",
+ appId: "1:864780566041:web:84f13a6d46ef6b43f83488",
+ measurementId: "G-Y17BHMJB96"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const database = getDatabase(app);
+
+const DB_KEY = "weeklyFundMonitoring_v1";
+const CLOUD_PATH = "classFund";
+
+let currentUser = null;
+let cloudReady = false;
+let cloudListener = null;
+let db = defaultDB();
+
+function defaultDB(){
+ return {
+  transactions:[],
+  students:[],
+  settings:{
+   className:"CLASS FUND",
+   schoolYear:"",
+   treasurer:"",
+   adviser:""
+  }
+ };
+}
+
+function normalizeDB(data){
+ const base=defaultDB();
+ if(!data || typeof data!=="object")return base;
+ return {
+  transactions:Array.isArray(data.transactions)?data.transactions:[],
+  students:Array.isArray(data.students)?data.students:[],
+  settings:{...base.settings,...(data.settings||{})}
+ };
+}
+
+function loadLocalDB(){
+ try{
+  const saved=localStorage.getItem(DB_KEY);
+  if(saved)db=normalizeDB(JSON.parse(saved));
+ }catch(e){
+  console.error("Local data loading error:",e);
+ }
+}
+
+function saveLocalDB(){
+ try{
+  localStorage.setItem(DB_KEY,JSON.stringify(db));
+ }catch(e){
+  alert("Unable to save local data. Browser storage may be full.");
+ }
+}
+
+function setSyncStatus(message){
+ document.getElementById("syncStatus").textContent=message;
+}
+
+function hasLocalData(){
+ return db.transactions.length>0 || db.students.length>0;
+}
+
+/* SAVE TO LOCAL AND FIREBASE */
+async function saveDB(){
+ saveLocalDB();
+ renderAll();
+
+ if(!currentUser || !cloudReady)return;
+
+ try{
+  setSyncStatus("Syncing...");
+  await set(ref(database,CLOUD_PATH),db);
+  setSyncStatus("☁️ Synced");
+ }catch(error){
+  console.error(error);
+  setSyncStatus("Offline - saved locally");
+ }
+}
+
+/* LOGIN */
+const loginForm=document.getElementById("loginForm");
+const loginButton=document.getElementById("loginButton");
+const loginError=document.getElementById("loginError");
+
+loginForm.addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ const email=document.getElementById("loginEmail").value.trim();
+ const password=document.getElementById("loginPassword").value;
+
+ loginButton.disabled=true;
+ loginButton.textContent="LOGGING IN...";
+ loginError.style.display="none";
+
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(error){
+  console.error(error);
+  let message="Login failed. Please check your email and password.";
+
+  if(error.code==="auth/invalid-credential" ||
+     error.code==="auth/wrong-password" ||
+     error.code==="auth/user-not-found"){
+   message="Incorrect email or password.";
+  }else if(error.code==="auth/too-many-requests"){
+   message="Too many login attempts. Please try again later.";
+  }else if(error.code==="auth/network-request-failed"){
+   message="Network error. Please check your internet connection.";
+  }else if(error.code==="auth/invalid-email"){
+   message="Please enter a valid email address.";
+  }
+
+  loginError.textContent=message;
+  loginError.style.display="block";
+ }finally{
+  loginButton.disabled=false;
+  loginButton.textContent="LOGIN TO SYSTEM";
+ }
+});
+
+window.logout=async function(){
+ if(!confirm("Are you sure you want to log out?"))return;
+ try{
+  await signOut(auth);
+ }catch(error){
+  alert("Unable to log out. Please try again.");
+ }
+};
+
+/* AUTHENTICATION STATE */
+onAuthStateChanged(auth,(user)=>{
+ currentUser=user;
+
+ if(user){
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("mainApp").classList.remove("hidden");
+  setSyncStatus("Connecting to cloud...");
+  connectDatabase();
+ }else{
+  disconnectDatabase();
+  document.getElementById("mainApp").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+  cloudReady=false;
+ }
+});
+
+/* REAL-TIME DATABASE */
+function connectDatabase(){
+ if(cloudListener){
+  off(ref(database,CLOUD_PATH),"value",cloudListener);
+ }
+
+ cloudReady=false;
+
+ const databaseRef=ref(database,CLOUD_PATH);
+
+ cloudListener=async(snapshot)=>{
+  const cloudData=snapshot.val();
+
+  if(cloudData && typeof cloudData==="object"){
+   db=normalizeDB(cloudData);
+   saveLocalDB();
+   cloudReady=true;
+   setSyncStatus("☁️ Live synchronized");
+   renderAll();
+   loadSettings();
+  }else{
+   // First-time database setup or empty database.
+   loadLocalDB();
+   cloudReady=true;
+
+   try{
+    await set(databaseRef,db);
+    setSyncStatus("☁️ Connected");
+   }catch(error){
+    console.error(error);
+    setSyncStatus("Offline - local copy");
+   }
+
+   renderAll();
+   loadSettings();
+  }
+ };
+
+ onValue(databaseRef,cloudListener,(error)=>{
+  console.error("Firebase database error:",error);
+  setSyncStatus("Connection error");
+  cloudReady=false;
+ });
+}
+
+function disconnectDatabase(){
+ if(cloudListener){
+  off(ref(database,CLOUD_PATH),"value",cloudListener);
+  cloudListener=null;
+ }
+ cloudReady=false;
+}
+
+/* UTILITIES */
+function uid(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+}
+
+function peso(n){
+ return "₱"+Number(n||0).toLocaleString("en-PH",{
+  minimumFractionDigits:2,maximumFractionDigits:2
+ });
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function todayISO(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function localDate(date){
+ if(!date)return "";
+ const d=new Date(date+"T12:00:00");
+ return isNaN(d)?"":d.toLocaleDateString("en-PH",{
+  year:"numeric",month:"short",day:"numeric"
+ });
+}
+
+function sum(list,type){
+ return list.filter(x=>x.type===type)
+ .reduce((a,b)=>a+Number(b.amount||0),0);
+}
+
+function totals(list){
+ return {income:sum(list,"income"),expense:sum(list,"expense")};
+}
+
+function getBalance(until){
+ return db.transactions.filter(t=>!until||t.date<=until)
+ .reduce((total,t)=>total+(t.type==="income"?Number(t.amount):-Number(t.amount)),0);
+}
+
+function emptyRow(cols){
+ return `<tr><td colspan="${cols}" class="empty">No records found.</td></tr>`;
+}
+
+/* NAVIGATION */
+window.showPage=function(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+
+ if(id==="dashboard")renderDashboard();
+ if(id==="transactions")renderTransactions();
+ if(id==="students")renderStudents();
+ if(id==="weekly")renderWeekly();
+ if(id==="settings")loadSettings();
+};
+
+/* WEEK CALCULATIONS */
+function getWeek(dateString){
+ const d=new Date(dateString+"T12:00:00");
+ const day=d.getDay();
+ const diff=day===0?-6:1-day;
+
+ const start=new Date(d);
+ start.setDate(d.getDate()+diff);
+
+ const end=new Date(start);
+ end.setDate(start.getDate()+6);
+
+ const format=x=>x.getFullYear()+"-"+
+  String(x.getMonth()+1).padStart(2,"0")+"-"+
+  String(x.getDate()).padStart(2,"0");
+
+ return {start:format(start),end:format(end)};
+}
+
+function getWeekTransactions(date){
+ const w=getWeek(date);
+ return db.transactions.filter(t=>t.date>=w.start&&t.date<=w.end);
+}
+
+/* DASHBOARD */
+window.renderDashboard=function(){
+ const t=totals(db.transactions);
+
+ document.getElementById("totalIncome").textContent=peso(t.income);
+ document.getElementById("totalExpense").textContent=peso(t.expense);
+ document.getElementById("totalBalance").textContent=peso(t.income-t.expense);
+
+ const selected=document.getElementById("dashboardDate").value||todayISO();
+ const weekly=getWeekTransactions(selected);
+ const wt=totals(weekly);
+
+ document.getElementById("weekIncome").textContent=peso(wt.income);
+ document.getElementById("dashIncome").textContent=peso(wt.income);
+ document.getElementById("dashExpense").textContent=peso(wt.expense);
+
+ const net=wt.income-wt.expense;
+ const netEl=document.getElementById("dashNet");
+ netEl.textContent=peso(net);
+ netEl.className=net>=0?"income":"expense";
+
+ const recent=[...db.transactions]
+ .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7);
+
+ document.getElementById("recentTable").innerHTML=recent.length?
+ recent.map(t=>`
+ <tr>
+  <td>${localDate(t.date)}</td>
+  <td>${escapeHTML(t.description)}</td>
+  <td><span class="tag ${t.type==="income"?"in":"out"}">${escapeHTML(t.type)}</span></td>
+  <td>${escapeHTML(t.category)}</td>
+  <td>${peso(t.amount)}</td>
+ </tr>`).join(""):emptyRow(5);
+};
+
+/* TRANSACTIONS */
+document.getElementById("transactionForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ const amount=Number(document.getElementById("amount").value);
+ if(!Number.isFinite(amount)||amount<=0){
+  alert("Please enter a valid amount.");return;
+ }
+
+ const transaction={
+  id:uid(),
+  type:document.getElementById("type").value,
+  date:document.getElementById("date").value,
+  description:document.getElementById("description").value.trim(),
+  category:document.getElementById("category").value,
+  amount:amount,
+  person:document.getElementById("person").value.trim(),
+  remarks:document.getElementById("remarks").value.trim()
+ };
+
+ if(!transaction.date||!transaction.description){
+  alert("Complete the required fields.");return;
+ }
+
+ db.transactions.push(transaction);
+ await saveDB();
+
+ this.reset();
+ document.getElementById("date").value=todayISO();
+ alert("Transaction saved!");
+});
+
+window.renderTransactions=function(){
+ const search=(document.getElementById("searchTransaction").value||"").toLowerCase();
+ const filter=document.getElementById("filterType").value;
+
+ let list=[...db.transactions].sort((a,b)=>b.date.localeCompare(a.date));
+
+ list=list.filter(t=>{
+  const text=[t.description,t.category,t.person,t.remarks].join(" ").toLowerCase();
+  return text.includes(search)&&(filter==="all"||t.type===filter);
+ });
+
+ document.getElementById("transactionTable").innerHTML=list.length?
+ list.map(t=>`
+ <tr>
+  <td>${localDate(t.date)}</td>
+  <td>${escapeHTML(t.description)}<br><small>${escapeHTML(t.remarks||"")}</small></td>
+  <td><span class="tag ${t.type==="income"?"in":"out"}">${escapeHTML(t.type)}</span></td>
+  <td>${escapeHTML(t.category)}</td>
+  <td>${escapeHTML(t.person||"-")}</td>
+  <td><strong>${peso(t.amount)}</strong></td>
+  <td class="no-print"><button class="btn red small" onclick="deleteTransaction('${t.id}')">DELETE</button></td>
+ </tr>`).join(""):emptyRow(7);
+};
+
+window.deleteTransaction=async function(id){
+ if(!confirm("Delete this transaction?"))return;
+ db.transactions=db.transactions.filter(t=>t.id!==id);
+ await saveDB();
+};
+
+/* STUDENTS */
+document.getElementById("studentForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ const name=document.getElementById("studentName").value.trim();
+ const studentNumber=document.getElementById("studentId").value.trim();
+ if(!name)return;
+
+ db.students.push({id:uid(),studentId:studentNumber,name:name});
+ await saveDB();
+
+ this.reset();
+ alert("Student added successfully!");
+});
+
+document.getElementById("paymentForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ const studentId=document.getElementById("paymentStudent").value;
+ const student=db.students.find(s=>s.id===studentId);
+ const amount=Number(document.getElementById("paymentAmount").value);
+ const paymentDate=document.getElementById("paymentDate").value;
+ const description=document.getElementById("paymentDescription").value.trim();
+
+ if(!student||!Number.isFinite(amount)||amount<=0||!paymentDate||!description){
+  alert("Please enter valid payment details.");return;
+ }
+
+ db.transactions.push({
+  id:uid(),
+  type:"income",
+  date:paymentDate,
+  description:description,
+  category:"Weekly Contribution",
+  amount:amount,
+  person:student.name,
+  studentRef:student.id,
+  remarks:"Student contribution"
+ });
+
+ await saveDB();
+ this.reset();
+ document.getElementById("paymentDate").value=todayISO();
+ alert("Student payment successfully recorded!");
+});
+
+window.renderStudents=function(){
+ const search=(document.getElementById("searchStudent").value||"").toLowerCase();
+ const select=document.getElementById("paymentStudent");
+ const oldValue=select.value;
+
+ select.innerHTML='<option value="">Select Student</option>'+
+ db.students.map(s=>`<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)}</option>`).join("");
+
+ if(db.students.some(s=>s.id===oldValue))select.value=oldValue;
+
+ const list=db.students.filter(s=>(s.name+" "+s.studentId).toLowerCase().includes(search));
+
+ document.getElementById("studentTable").innerHTML=list.length?
+ list.map(s=>{
+  const total=db.transactions.filter(t=>t.type==="income"&&t.studentRef===s.id)
+   .reduce((a,t)=>a+Number(t.amount),0);
+
+  return `<tr>
+   <td>${escapeHTML(s.studentId||"-")}</td>
+   <td>${escapeHTML(s.name)}</td>
+   <td class="income"><strong>${peso(total)}</strong></td>
+   <td class="no-print"><button class="btn red small" onclick="deleteStudent('${s.id}')">DELETE</button></td>
+  </tr>`;
+ }).join(""):emptyRow(4);
+};
+
+window.deleteStudent=async function(id){
+ if(!confirm("Delete this student? Their existing transactions will remain in the records."))return;
+ db.students=db.students.filter(s=>s.id!==id);
+ await saveDB();
+};
+
+/* WEEKLY REPORT */
+window.renderWeekly=function(){
+ const selected=document.getElementById("reportDate").value||todayISO();
+ const w=getWeek(selected);
+ const list=getWeekTransactions(selected).sort((a,b)=>a.date.localeCompare(b.date));
+ const t=totals(list);
+
+ document.getElementById("reportRange").textContent=localDate(w.start)+" — "+localDate(w.end);
+ document.getElementById("reportIncome").textContent=peso(t.income);
+ document.getElementById("reportExpense").textContent=peso(t.expense);
+
+ const net=t.income-t.expense;
+ const netEl=document.getElementById("reportNet");
+ netEl.textContent=peso(net);
+ netEl.className=net>=0?"income":"expense";
+
+ document.getElementById("reportTable").innerHTML=list.length?
+ list.map(x=>`
+ <tr>
+  <td>${localDate(x.date)}</td>
+  <td>${escapeHTML(x.description)}</td>
+  <td>${escapeHTML(x.type)}</td>
+  <td>${peso(x.amount)}</td>
+ </tr>`).join(""):emptyRow(4);
+
+ const opening=db.transactions.filter(t=>t.date<w.start)
+ .reduce((total,t)=>total+(t.type==="income"?Number(t.amount):-Number(t.amount)),0);
+
+ document.getElementById("openingBalance").textContent=peso(opening);
+ document.getElementById("closingBalance").textContent=peso(opening+net);
+};
+
+/* SETTINGS */
+window.saveSettings=async function(){
+ db.settings={
+  className:document.getElementById("className").value,
+  schoolYear:document.getElementById("schoolYear").value,
+  treasurer:document.getElementById("treasurer").value,
+  adviser:document.getElementById("adviser").value
+ };
+ await saveDB();
+ alert("Class information saved!");
+};
+
+function loadSettings(){
+ document.getElementById("className").value=db.settings.className||"";
+ document.getElementById("schoolYear").value=db.settings.schoolYear||"";
+ document.getElementById("treasurer").value=db.settings.treasurer||"";
+ document.getElementById("adviser").value=db.settings.adviser||"";
+}
+window.loadSettings=loadSettings;
+
+/* BACKUP AND RESTORE */
+function downloadFile(content,filename,type){
+ const blob=new Blob([content],{type});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=filename;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+window.exportBackup=function(){
+ downloadFile(JSON.stringify(db,null,2),"Weekly_Fund_Backup.json","application/json");
+};
+
+window.importBackup=function(event){
+ const file=event.target.files[0];
+ if(!file)return;
+
+ const reader=new FileReader();
+ reader.onload=async function(e){
+  try{
+   const data=JSON.parse(e.target.result);
+   if(!data||!Array.isArray(data.transactions)||!Array.isArray(data.students)||!data.settings){
+    throw new Error("Invalid backup");
+   }
+
+   if(!confirm("Importing will replace the current shared records. Continue?"))return;
+
+   db=normalizeDB(data);
+   await saveDB();
+   loadSettings();
+   alert("Backup restored successfully!");
+  }catch(err){
+   alert("Invalid backup file.");
+  }
+ };
+ reader.readAsText(file);
+ event.target.value="";
+};
+
+window.exportCSV=function(){
+ const rows=[
+  ["Date","Description","Type","Category","Person","Amount","Remarks"],
+  ...db.transactions.map(t=>[t.date,t.description,t.type,t.category,t.person,t.amount,t.remarks])
+ ];
+
+ const csv=rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ downloadFile("\uFEFF"+csv,"Weekly_Fund_Transactions.csv","text/csv;charset=utf-8");
+};
+
+window.resetData=async function(){
+ if(!confirm("WARNING: This will permanently delete ALL shared financial and student records. Continue?"))return;
+ if(!confirm("Are you absolutely sure? Export a backup first if needed."))return;
+
+ db=defaultDB();
+ await saveDB();
+ loadSettings();
+ alert("All records have been reset.");
+};
+
+/* RENDER */
+function renderAll(){
+ renderDashboard();
+ renderTransactions();
+ renderStudents();
+ renderWeekly();
+}
+
+function initialize(){
+ loadLocalDB();
+
+ const today=todayISO();
+ document.getElementById("today").textContent=new Date().toLocaleDateString("en-PH",{
+  weekday:"long",year:"numeric",month:"long",day:"numeric"
+ });
+
+ document.getElementById("date").value=today;
+ document.getElementById("paymentDate").value=today;
+ document.getElementById("dashboardDate").value=today;
+ document.getElementById("reportDate").value=today;
+
+ loadSettings();
+ renderAll();
+}
+
+initialize();
+</script>
+</body>
+</html>
